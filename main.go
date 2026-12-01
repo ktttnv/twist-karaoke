@@ -20,8 +20,9 @@ func main() {
 
 	g := game.New(capture)
 
-	ebiten.SetWindowSize(800, 600)
+	ebiten.SetWindowSize(960, 540)
 	ebiten.SetWindowTitle("Твист караоке")
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)

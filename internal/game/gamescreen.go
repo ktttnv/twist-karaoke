@@ -21,7 +21,7 @@ func NewGameScreen(g *Game, songLabel string) *GameScreen {
 		songLabel: songLabel,
 		back: MenuButton{
 			label: "Назад",
-			rect:  image.Rect(50, 520, 200, 570),
+			rect:  image.Rect(50, 460, 200, 510),
 			action: func() Screen {
 				return NewSongSelectScreen(g)
 			},
@@ -31,8 +31,8 @@ func NewGameScreen(g *Game, songLabel string) *GameScreen {
 
 func (gs *GameScreen) Update() (Screen, error) {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
-		if image.Pt(mx, my).In(gs.back.rect) {
+		lx, ly := gs.game.ui.Cursor()
+		if image.Pt(lx, ly).In(gs.back.rect) {
 			return gs.back.action(), nil
 		}
 	}
@@ -41,6 +41,6 @@ func (gs *GameScreen) Update() (Screen, error) {
 }
 
 func (gs *GameScreen) Draw(screen *ebiten.Image) {
-	drawText(screen, fmt.Sprintf("Игра: %s", gs.songLabel), 300, 200, 24, color.White)
-	drawButton(screen, gs.back)
+	gs.game.ui.Text(screen, fmt.Sprintf("Игра: %s", gs.songLabel), 360, 180, 24, color.White)
+	gs.game.ui.Button(screen, gs.back)
 }

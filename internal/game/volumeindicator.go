@@ -19,7 +19,7 @@ func NewVolumeIndicatorScreen(g *Game) *VolumeIndicatorScreen {
 		game: g,
 		back: MenuButton{
 			label: "Назад",
-			rect:  image.Rect(50, 520, 200, 570),
+			rect:  image.Rect(50, 460, 200, 510),
 			action: func() Screen {
 				return NewMenuScreen(g)
 			},
@@ -29,8 +29,8 @@ func NewVolumeIndicatorScreen(g *Game) *VolumeIndicatorScreen {
 
 func (v *VolumeIndicatorScreen) Update() (Screen, error) {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
-		if image.Pt(mx, my).In(v.back.rect) {
+		lx, ly := v.game.ui.Cursor()
+		if image.Pt(lx, ly).In(v.back.rect) {
 			return v.back.action(), nil
 		}
 	}
@@ -42,11 +42,11 @@ func (v *VolumeIndicatorScreen) Draw(screen *ebiten.Image) {
 	rawVol := v.game.capture.RMS()
 	smoothVol := v.game.capture.SmoothedRMS()
 
-	drawVolumeBar(screen, 260, 100, 80, 450, float64(rawVol), color.RGBA{255, 100, 100, 255})
-	drawVolumeBar(screen, 460, 100, 80, 450, float64(smoothVol), color.RGBA{100, 255, 100, 255})
+	v.game.ui.VolumeBar(screen, 320, 90, 80, 405, float64(rawVol), color.RGBA{255, 100, 100, 255})
+	v.game.ui.VolumeBar(screen, 560, 90, 80, 405, float64(smoothVol), color.RGBA{100, 255, 100, 255})
 
-	drawText(screen, fmt.Sprintf("Volume raw: %.4f", rawVol), 260, 80, 14, color.White)
-	drawText(screen, fmt.Sprintf("Smooth raw: %.4f", smoothVol), 460, 80, 14, color.White)
+	v.game.ui.Text(screen, fmt.Sprintf("Volume raw: %.4f", rawVol), 320, 72, 14, color.White)
+	v.game.ui.Text(screen, fmt.Sprintf("Smooth raw: %.4f", smoothVol), 560, 72, 14, color.White)
 
-	drawButton(screen, v.back)
+	v.game.ui.Button(screen, v.back)
 }

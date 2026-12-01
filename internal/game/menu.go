@@ -24,14 +24,14 @@ func NewMenuScreen(g *Game) *MenuScreen {
 		buttons: []MenuButton{
 			{
 				label: "Начать играть",
-				rect:  image.Rect(300, 200, 500, 250),
+				rect:  image.Rect(380, 180, 580, 225),
 				action: func() Screen {
 					return NewSongSelectScreen(g)
 				},
 			},
 			{
 				label: "Индикатор громкости",
-				rect:  image.Rect(300, 270, 500, 320),
+				rect:  image.Rect(380, 243, 580, 288),
 				action: func() Screen {
 					return NewVolumeIndicatorScreen(g)
 				},
@@ -42,9 +42,9 @@ func NewMenuScreen(g *Game) *MenuScreen {
 
 func (m *MenuScreen) Update() (Screen, error) {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
+		lx, ly := m.game.ui.Cursor()
 		for _, b := range m.buttons {
-			if image.Pt(mx, my).In(b.rect) {
+			if image.Pt(lx, ly).In(b.rect) {
 				return b.action(), nil
 			}
 		}
@@ -55,6 +55,6 @@ func (m *MenuScreen) Update() (Screen, error) {
 
 func (m *MenuScreen) Draw(screen *ebiten.Image) {
 	for _, b := range m.buttons {
-		drawButton(screen, b)
+		m.game.ui.Button(screen, b)
 	}
 }

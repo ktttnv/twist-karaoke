@@ -19,7 +19,7 @@ func NewSongSelectScreen(g *Game) *SongSelectScreen {
 		game: g,
 		back: MenuButton{
 			label: "Назад",
-			rect:  image.Rect(50, 520, 200, 570),
+			rect:  image.Rect(50, 460, 200, 510),
 			action: func() Screen {
 				return NewMenuScreen(g)
 			},
@@ -27,14 +27,14 @@ func NewSongSelectScreen(g *Game) *SongSelectScreen {
 		songs: []MenuButton{
 			{
 				label: "Песня 1",
-				rect:  image.Rect(200, 200, 600, 260),
+				rect:  image.Rect(280, 180, 680, 234),
 				action: func() Screen {
 					return NewGameScreen(g, "Песня 1")
 				},
 			},
 			{
 				label: "Песня 2",
-				rect:  image.Rect(200, 280, 600, 340),
+				rect:  image.Rect(280, 252, 680, 306),
 				action: func() Screen {
 					return NewGameScreen(g, "Песня 2")
 				},
@@ -45,8 +45,8 @@ func NewSongSelectScreen(g *Game) *SongSelectScreen {
 
 func (s *SongSelectScreen) Update() (Screen, error) {
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		mx, my := ebiten.CursorPosition()
-		pt := image.Pt(mx, my)
+		lx, ly := s.game.ui.Cursor()
+		pt := image.Pt(lx, ly)
 
 		if pt.In(s.back.rect) {
 			return s.back.action(), nil
@@ -63,11 +63,11 @@ func (s *SongSelectScreen) Update() (Screen, error) {
 }
 
 func (s *SongSelectScreen) Draw(screen *ebiten.Image) {
-	drawText(screen, "Выбор песни", 300, 80, 24, color.White)
+	s.game.ui.Text(screen, "Выбор песни", 360, 72, 24, color.White)
 
 	for _, song := range s.songs {
-		drawButton(screen, song)
+		s.game.ui.Button(screen, song)
 	}
 
-	drawButton(screen, s.back)
+	s.game.ui.Button(screen, s.back)
 }
