@@ -1,6 +1,7 @@
 package game
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 
@@ -15,6 +16,25 @@ type SongSelectScreen struct {
 }
 
 func NewSongSelectScreen(g *Game) *SongSelectScreen {
+	songs, err := LoadSongs()
+	if err != nil {
+		fmt.Println("Не удалось загрузить песни:", err)
+		songs = []Song{}
+	}
+
+	var buttons []MenuButton
+	for i, s := range songs {
+		song := s
+		y := 180 + i*72
+		buttons = append(buttons, MenuButton{
+			label: song.Label,
+			rect:  image.Rect(280, y, 680, y+54),
+			action: func() Screen {
+				return NewGameScreen(g, song.Label, song.File)
+			},
+		})
+	}
+
 	return &SongSelectScreen{
 		game: g,
 		back: MenuButton{
@@ -24,22 +44,7 @@ func NewSongSelectScreen(g *Game) *SongSelectScreen {
 				return NewMenuScreen(g)
 			},
 		},
-		songs: []MenuButton{
-			{
-				label: "Песня 1",
-				rect:  image.Rect(280, 180, 680, 234),
-				action: func() Screen {
-					return NewGameScreen(g, "Песня 1")
-				},
-			},
-			{
-				label: "Песня 2",
-				rect:  image.Rect(280, 252, 680, 306),
-				action: func() Screen {
-					return NewGameScreen(g, "Песня 2")
-				},
-			},
-		},
+		songs: buttons,
 	}
 }
 

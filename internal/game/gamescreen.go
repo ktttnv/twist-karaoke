@@ -1,10 +1,12 @@
 package game
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"image/color"
 	"os"
+	"path/filepath"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
@@ -27,6 +29,7 @@ const (
 type GameScreen struct {
 	game           *Game
 	songLabel      string
+	songFile       string
 	back           MenuButton
 	ballY          float64
 	music          *audio.Player
@@ -34,10 +37,11 @@ type GameScreen struct {
 	isMusicPlaying bool
 }
 
-func NewGameScreen(g *Game, songLabel string) *GameScreen {
+func NewGameScreen(g *Game, songLabel, songFile string) *GameScreen {
 	return &GameScreen{
 		game:      g,
 		songLabel: songLabel,
+		songFile:  songFile,
 		back: MenuButton{
 			label: "Назад",
 			rect:  image.Rect(50, 475, 200, 525),
@@ -100,14 +104,14 @@ func (gs *GameScreen) Draw(screen *ebiten.Image) {
 }
 
 func (gs *GameScreen) startMusic() error {
-	f, err := os.Open("internal/game/assets/Three Days Grace - Never Too Late.mp3")
+	path := filepath.Join("internal", "game", "assets", gs.songFile)
+	data, err := os.ReadFile(path)
 	if err != nil {
-		return err
+		return fmt.Errorf("Read %s: %w", path, err)
 	}
 
-	stream, err := mp3.DecodeWithSampleRate(gs.game.audioCtx.SampleRate(), f)
+	stream, err := mp3.DecodeWithSampleRate(gs.game.audioCtx.SampleRate(), bytes.NewReader(data))
 	if err != nil {
-		f.Close()
 		return err
 	}
 
@@ -119,6 +123,5 @@ func (gs *GameScreen) startMusic() error {
 
 	player.Play()
 	gs.music = player
-	gs.musicFile = f
 	return nil
 }
