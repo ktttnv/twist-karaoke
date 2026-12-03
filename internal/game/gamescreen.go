@@ -4,8 +4,11 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"os"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/audio/mp3"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
@@ -22,10 +25,13 @@ const (
 )
 
 type GameScreen struct {
-	game      *Game
-	songLabel string
-	back      MenuButton
-	ballY     float64
+	game           *Game
+	songLabel      string
+	back           MenuButton
+	ballY          float64
+	music          *audio.Player
+	musicFile      *os.File
+	isMusicPlaying bool
 }
 
 func NewGameScreen(g *Game, songLabel string) *GameScreen {
@@ -43,9 +49,24 @@ func NewGameScreen(g *Game, songLabel string) *GameScreen {
 }
 
 func (gs *GameScreen) Update() (Screen, error) {
+	if !gs.isMusicPlaying {
+		gs.isMusicPlaying = true
+		if err := gs.startMusic(); err != nil {
+			fmt.Println("Музыка не загрузилась:", err)
+		}
+	}
+
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		lx, ly := gs.game.ui.Cursor()
 		if image.Pt(lx, ly).In(gs.back.rect) {
+			if gs.music != nil {
+				gs.music.Pause()
+				gs.music = nil
+			}
+			if gs.musicFile != nil {
+				gs.musicFile.Close()
+				gs.musicFile = nil
+			}
 			return gs.back.action(), nil
 		}
 	}
@@ -76,4 +97,28 @@ func (gs *GameScreen) Draw(screen *ebiten.Image) {
 	gs.game.ui.Text(screen, "ЗДЕСЬ БУДЕТ ТЕКСТ ПЕСНИ", gameMinX, 430, 20, color.White)
 
 	gs.game.ui.Button(screen, gs.back)
+}
+
+func (gs *GameScreen) startMusic() error {
+	f, err := os.Open("internal/game/assets/Three Days Grace - Never Too Late.mp3")
+	if err != nil {
+		return err
+	}
+
+	stream, err := mp3.DecodeWithSampleRate(gs.game.audioCtx.SampleRate(), f)
+	if err != nil {
+		f.Close()
+		return err
+	}
+
+	loop := audio.NewInfiniteLoop(stream, stream.Length())
+	player, err := gs.game.audioCtx.NewPlayer(loop)
+	if err != nil {
+		return err
+	}
+
+	player.Play()
+	gs.music = player
+	gs.musicFile = f
+	return nil
 }

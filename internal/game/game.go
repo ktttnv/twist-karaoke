@@ -4,20 +4,29 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	ebitenaudio "github.com/hajimehoshi/ebiten/v2/audio"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
-	"github.com/ktttnv/twist-karaoke/internal/audio"
+	gameaudio "github.com/ktttnv/twist-karaoke/internal/audio"
 )
 
 type Game struct {
-	capture      *audio.Capture
+	capture      *gameaudio.Capture
 	current      Screen
 	displayScale float64
 	layoutScale  float64
 	ui           *UI
+	audioCtx     *ebitenaudio.Context
 }
 
-func New(c *audio.Capture) *Game {
-	g := &Game{capture: c, displayScale: 1.0, layoutScale: 1.0}
+const sampleRate = 44100
+
+func New(c *gameaudio.Capture) *Game {
+	g := &Game{
+		capture:      c,
+		displayScale: 1.0,
+		layoutScale:  1.0,
+		audioCtx:     ebitenaudio.NewContext(sampleRate),
+	}
 	g.ui = NewUI(g)
 	g.current = NewMenuScreen(g)
 	return g
