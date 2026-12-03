@@ -19,7 +19,7 @@ func NewVolumeIndicatorScreen(g *Game) *VolumeIndicatorScreen {
 		game: g,
 		back: MenuButton{
 			label: "Назад",
-			rect:  image.Rect(50, 460, 200, 510),
+			rect:  image.Rect(50, 475, 200, 525),
 			action: func() Screen {
 				return NewMenuScreen(g)
 			},

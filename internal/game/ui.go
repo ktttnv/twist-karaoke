@@ -65,3 +65,15 @@ func (u *UI) VolumeBar(screen *ebiten.Image, x, y, w, h, vol float64, c color.Co
 	scale := u.scale()
 	vector.FillRect(screen, float32(x*scale), float32((y+h-barH)*scale), float32(w*scale), float32(barH*scale), c, false)
 }
+
+func (u *UI) Line(screen *ebiten.Image, x1, y1, x2, y2 float64, c color.Color, w float64) {
+	scale := u.scale()
+
+	vector.StrokeLine(screen, float32(x1*scale), float32(y1*scale), float32(x2*scale), float32(y2*scale), float32(w*scale), c, true)
+}
+
+func (u *UI) Circe(screen *ebiten.Image, cx, cy, r float64, c color.Color) {
+	scale := u.scale()
+	vector.FillCircle(screen, float32(cx*scale), float32(cy*scale), float32(r*scale), c, true)
+
+}
